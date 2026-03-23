@@ -1,0 +1,31 @@
+name: Homebrew Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  audit:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout tap repository
+        uses: actions/checkout@v4
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@master
+
+      - name: Tap this repository
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/bruno-ghiberto"
+          ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/bruno-ghiberto/homebrew-tap"
+
+      - name: Run brew audit --strict
+        run: brew audit --strict embedinator
+
+      - name: Run brew test
+        run: brew test embedinator
+        # brew test will fail until the first real release populates the formula
+        # with valid URLs and checksums. Remove continue-on-error after first release.
+        continue-on-error: true
